@@ -1,0 +1,81 @@
+<!-- video-call.component.html -->
+
+<!-- Incoming Call Modal -->
+<div class="incoming-call-modal" *ngIf="callState.isIncoming && !callState.isActive">
+  <div class="modal-content">
+    <div class="caller-info">
+      <div class="caller-avatar">
+        {{ callState.callerName ? callState.callerName.charAt(0).toUpperCase() : '?' }}
+      </div>
+      <h2>{{ callState.callerName }}</h2>
+      <p>Incoming {{ callState.callType }} call...</p>
+    </div>
+
+    <div class="call-actions">
+      <button class="btn-accept" (click)="acceptCall()">
+        <span class="icon">📞</span>
+        Accept
+      </button>
+      <button class="btn-reject" (click)="rejectCall()">
+        <span class="icon">❌</span>
+        Reject
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Active Call Interface -->
+<div class="video-call-container" *ngIf="callState.isActive">
+  <!-- Remote Video (Main) -->
+  <div class="remote-video-container">
+    <video
+      #remoteVideo
+      autoplay
+      playsinline
+      class="remote-video">
+    </video>
+
+    <div class="call-info">
+      <span class="call-status">🟢 Connected</span>
+    </div>
+  </div>
+
+  <!-- Local Video (Picture-in-Picture) -->
+  <div class="local-video-container">
+    <video
+      #localVideo
+      autoplay
+      muted
+      playsinline
+      class="local-video">
+    </video>
+  </div>
+
+  <!-- Call Controls -->
+  <div class="call-controls">
+    <button
+      class="control-btn"
+      [class.active]="callState.isMuted"
+      (click)="toggleMute()"
+      title="Toggle Mute">
+      <span *ngIf="!callState.isMuted">🎤</span>
+      <span *ngIf="callState.isMuted">🔇</span>
+    </button>
+
+    <button
+      class="control-btn"
+      [class.active]="callState.isVideoOff"
+      (click)="toggleVideo()"
+      title="Toggle Video">
+      <span *ngIf="!callState.isVideoOff">📹</span>
+      <span *ngIf="callState.isVideoOff">📵</span>
+    </button>
+
+    <button
+      class="control-btn end-call-btn"
+      (click)="endCall()"
+      title="End Call">
+      <span>📞</span>
+    </button>
+  </div>
+</div>

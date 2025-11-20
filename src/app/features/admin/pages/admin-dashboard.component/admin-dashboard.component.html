@@ -1,0 +1,99 @@
+<!-- admin-dashboard.component.html -->
+<div class="admin-dashboard">
+  <div class="dashboard-header">
+    <h1>Admin Dashboard</h1>
+    <p>Welcome, Administrator! Manage your users here.</p>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-info">
+        <h3>{{stats.total || 0}}</h3>
+        <p>Total Users</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🟢</div>
+      <div class="stat-info">
+        <h3>{{stats.active || 0}}</h3>
+        <p>Active Users</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⚫</div>
+      <div class="stat-info">
+        <h3>{{stats.offline || 0}}</h3>
+        <p>Offline Users</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="users-section">
+    <h2>User Management</h2>
+
+    <div class="loading" *ngIf="loading">Loading users...</div>
+
+    <div class="users-table" *ngIf="!loading">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Last Seen</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of users">
+            <td>{{user.id}}</td>
+            <td>
+              <div class="user-cell">
+                <div class="user-avatar-sm">{{user.fullName?.charAt(0)}}</div>
+                {{user.fullName}}
+              </div>
+            </td>
+            <td>{{user.email}}</td>
+            <td>
+              <span class="role-badge" [class.admin]="user.role === 'Admin'">
+                {{user.role}}
+              </span>
+            </td>
+            <td>
+              <span class="status-badge" [class.active]="user.isActive">
+                {{user.isActive ? 'Active' : 'Inactive'}}
+              </span>
+            </td>
+            <td>{{user.lastSeen | date:'short'}}</td>
+            <td>
+              <div class="action-buttons">
+                
+
+                <!-- Promote to Admin (only for non-admin users) -->
+                <button *ngIf="user.role !== 'Admin'"
+                        class="btn-icon promote-btn"
+                        (click)="promoteToAdmin(user)"
+                        title="Promote to Admin">
+                  ⬆️
+                </button>
+
+                <!-- Delete User (cannot delete yourself) -->
+                <button *ngIf="user.id !== authService.getUserId()"
+                        class="btn-icon btn-danger"
+                        (click)="deleteUser(user.id)"
+                        title="Delete User">
+                  🗑️
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

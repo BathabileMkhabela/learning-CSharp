@@ -1,0 +1,47 @@
+<!-- login.component.html - Modern Design -->
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="logo">
+      <div class="logo-icon">💬</div>
+    </div>
+
+    <div class="auth-header">
+      <h1>Welcome Back</h1>
+      <p>Login to continue to GetInTouch</p>
+    </div>
+
+    <form class="auth-form" (ngSubmit)="login()">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          [(ngModel)]="email"
+          name="email"
+          placeholder="Enter your email"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          [(ngModel)]="password"
+          name="password"
+          placeholder="Enter your password"
+          required>
+      </div>
+
+      <p class="error-message" *ngIf="error">{{ error }}</p>
+
+      <button type="submit" class="btn-primary">
+        Sign In
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <p>Don't have an account? <a routerLink="/register">Create one now</a></p>
+    </div>
+  </div>
+</div>

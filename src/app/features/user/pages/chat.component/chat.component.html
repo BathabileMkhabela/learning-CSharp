@@ -1,0 +1,146 @@
+<!-- chat.component.html -->
+<div class="chat-wrapper">
+  <div class="sidebar">
+    <!-- User Header -->
+    <div class="user-header">
+      <div class="user-avatar">{{ getUserInitial(auth.getUserId()) }}</div>
+      <div class="user-info">
+        <h3>{{ getCurrentUserName() }}</h3>
+        <p class="status">
+          {{ auth.getUserRole() === 'Admin' ? 'Administrator' : 'Online' }}
+        </p>
+      </div>
+      <!-- Admin Dashboard Link -->
+      <div *ngIf="auth.isAdmin()" class="admin-link">
+        <a routerLink="/admin" title="Admin Dashboard">⚙️ Admin</a>
+      </div>
+    </div>
+
+    <!-- Search Box -->
+    <div class="search-box">
+      <input type="text" placeholder="Search users..." />
+    </div>
+
+    <!-- Users List -->
+    <div class="users-list">
+      <div
+        *ngFor="let user of activeUsers"
+        (click)="selectUser(user)"
+        [class.selected]="selectedUserId === user.id"
+        class="user-item"
+      >
+        <div class="user-avatar-small">{{ getUserInitial(user.id) }}</div>
+        <div class="user-details">
+          <h4>{{ user.fullName }}</h4>
+          <p>{{ user.isActive ? 'Online' : 'Offline' }}</p>
+        </div>
+        <div class="status-indicator" [class.offline]="!user.isActive"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Area -->
+  <div class="chat-area" *ngIf="selectedUser">
+    <div class="chat-header">
+      <div class="user-avatar-small">{{ getUserInitial(selectedUser.id) }}</div>
+      <div class="chat-header-info">
+        <h3>{{ selectedUser.fullName }}</h3>
+        <p *ngIf="typingUsers.size > 0" class="typing-indicator">typing...</p>
+        <p *ngIf="typingUsers.size === 0">Online</p>
+      </div>
+      <!-- Call Buttons -->
+      <div class="call-buttons">
+        <button
+          class="call-btn video-call-btn"
+          (click)="startVideoCall()"
+
+          title="Video Call">
+          📹
+        </button>
+        <button
+          class="call-btn audio-call-btn"
+          (click)="startAudioCall()"
+          title="Audio Call">
+          📞
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Messages Container -->
+    <div #messagesContainer class="messages-container">
+      <div
+        *ngFor="let message of messages"
+        class="message"
+        [class.own]="message.senderId === auth.getUserId()"
+        [class.other]="message.senderId !== auth.getUserId()"
+        [class.failed]="message.failed"
+        [class.deleting]="message.isDeleting"
+      >
+        <div class="message-avatar" *ngIf="message.senderId !== auth.getUserId()">
+          {{ getUserInitial(message.senderId) }}
+        </div>
+
+        <div class="message-bubble">
+          <!-- Message content with delete button for own messages -->
+          <div class="message-header">
+            <p class="message-content">{{ message.content }}</p>
+
+            <!-- Delete button (only for own messages) -->
+            <button
+              *ngIf="canDeleteMessage(message)"
+              class="delete-btn"
+              (click)="deleteMessage(message)"
+              title="Delete message"
+            >
+              🗑️
+            </button>
+          </div>
+
+          <div class="message-footer">
+            <div class="message-time">
+              {{ formatTime(message.timestamp || message.createdAt) }}
+              <span *ngIf="message.isTemp" class="sending-indicator">⏳</span>
+              <span *ngIf="message.failed" class="failed-indicator">❌</span>
+              <span *ngIf="message.isDeleting" class="deleting-indicator">🗑️</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="message-avatar" *ngIf="message.senderId === auth.getUserId()">
+          {{ getUserInitial(message.senderId) }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Message Input -->
+    <div class="message-input-area">
+      <button class="emoji-button" title="Add emoji">😊</button>
+      <input type="file" #fileInput style="display: none" (change)="sendFile($event)" />
+      <button class="file-button" (click)="fileInput.click()" title="Attach file">📎</button>
+      <input
+        [(ngModel)]="newMessage"
+        (keyup.enter)="sendMessage()"
+        class="message-input"
+        placeholder="Type a message..."
+      />
+      <button
+        (click)="sendMessage()"
+        [disabled]="!newMessage.trim() || !selectedUser"
+        class="send-button"
+      >
+        Send
+      </button>
+    </div>
+  </div>
+  <app-video-call></app-video-call>
+
+  <!-- No conversation selected -->
+  <div class="chat-area" *ngIf="!selectedUser">
+    <div class="no-conversation">
+      <h3>Welcome to GetInTouch! 💬</h3>
+      <p>Select a user from the sidebar to start chatting</p>
+      <p class="hint">💡 Click on any user in the list to begin your conversation</p>
+    </div>
+  </div>
+</div>
